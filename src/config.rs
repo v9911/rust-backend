@@ -8,12 +8,16 @@ pub struct ServerConfig {
 }
 
 impl ServerConfig {
-    pub fn from_env() -> Result<Self, String> {
-        let host = env::var("APP_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
-        let port = env::var("APP_PORT").unwrap_or_else(|_| "8080".to_owned());
+    pub fn from_values(host: &str, port: &str) -> Result<Self, String> {
         let address = format!("{host}:{port}");
         let bind_address = SocketAddr::from_str(&address)
             .map_err(|_| format!("invalid APP_HOST/APP_PORT bind address: {address}"))?;
         Ok(Self { bind_address })
+    }
+
+    pub fn from_env() -> Result<Self, String> {
+        let host = env::var("APP_HOST").unwrap_or_else(|_| "127.0.0.1".to_owned());
+        let port = env::var("APP_PORT").unwrap_or_else(|_| "8080".to_owned());
+        Self::from_values(&host, &port)
     }
 }
